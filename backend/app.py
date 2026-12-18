@@ -2,6 +2,7 @@
 import json
 import os
 import platform
+from threading import BoundedSemaphore
 import re
 from email import policy
 from email.parser import BytesHeaderParser
@@ -175,8 +176,31 @@ def designs():
 
 
 @app.get("/api/samples/designs/{key}/file")
-def design(key: str):
-    return FileResponse(service.sample_file(key), media_type="image/png")
+def design(key: str, max: int | None = None):
+    return artwork(service.sample_file(key), max)
+
+
+image_slots = BoundedSemaphore(2)
+
+
+def artwork(path, limit):
+    if limit is None:
+        return FileResponse(path)
+    with image_slots:
+        return Response(service.thumbnail(path, limit), media_type="image/jpeg")
+
+
+@app.get("/api/datasets/{key}/designs/{code}/file")
+def matched(key: str, code: str, max: int | None = None):
+    with db.LOCK:
+        path = service.matched_file(key, code)
+    return artwork(path, max)
+
+
+@app.patch("/api/datasets/{key}/items/{code}")
+def edit(key: str, code: str, patch: dict):
+    with db.LOCK:
+        return service.edit_item(key, code, patch)
 
 
 @app.post("/api/datasets/import")

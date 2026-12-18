@@ -90,6 +90,23 @@
         <a class="link" href="#/settings">调整材质与命名规则 <i data-icon="arrow"></i></a>
       </div>
       <div id="modes" class="modes"></div>
+      <div id="live">
+        <div class="row"><h2>🎨 实时印前预览与标注台</h2>
+          <div id="guides">
+            <label><input id="trimLine" type="checkbox" checked>成品线</label>
+            <label><input id="bleedLine" type="checkbox" checked>出血线</label>
+            <label><input id="safeLine" type="checkbox" checked>安全区</label>
+            <label><input id="dimLine" type="checkbox" checked>尺寸标注</label>
+          </div>
+        </div>
+        <p id="hint">导入尺寸表并匹配设计稿，即可查看印前效果。</p>
+        <div id="studio" hidden>
+          <div class="board"><canvas id="art" width="1800" height="1240"></canvas><span id="loading"></span></div>
+          <form id="spec"><div id="summary"></div><div id="fields"></div>
+            <button class="primary">应用并刷新预检</button>
+          </form>
+        </div>
+      </div>
       <div class="row commit">
         <div>
           <label class="toggle"><input type="checkbox" id="strict" role="switch" checked><b id="gate"></b></label>

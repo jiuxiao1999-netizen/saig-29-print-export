@@ -143,11 +143,12 @@ function renderRows() {
   $('warnings').textContent = (ds?.warnings || []).join(' · ');
   $('warnings').hidden = !$('warnings').textContent;
   const options = designs.map(d=>`<option value="${esc(idOf(d))}">${esc(d.filename || d.name || idOf(d))}</option>`).join('');
+  syncStudio(items);
   $('rows').innerHTML = items.map((it,i) => {
     const qc = previewQC.get(it.material_code);
     const tier = cfg.tiers[it.tier];
     const design = it.design || {};
-    return `<tr data-code="${esc(it.material_code)}" class="${qc?.status==='FAIL'?'issue':''}">
+    return `<tr data-code="${esc(it.material_code)}" class="${it===focusItem?"chosen":""} ${qc?.status==='FAIL'?'issue':''}">
       <td><b>${esc(it.name)}</b><small class="num">${esc(it.material_code)}</small>
       ${it.warnings?.length?'<small class="risk">'+esc(it.warnings.join(' · '))+'</small>':''}</td>
       <td class="num">${dimensions(it)}</td>
@@ -155,13 +156,14 @@ function renderRows() {
       <td>${esc(tier?.label || it.tier)}<small>${fmt(tier?.dpi_threshold)} DPI</small></td>
       <td class="num">${esc(it.bleed_default ? tier?.bleed_mm : it.bleed_mm ?? tier?.bleed_mm)}</td>
       <td class="num">${scale(it)?'1:'+scale(it):'超限'}</td>
-      <td><div class="fileLine"><button data-upload="${i}" aria-label="上传 ${esc(it.name)} 设计稿">${icon('upload')} ${ready(it)?'替换':'上传'}</button>
+      <td>${ready(it)?`<img class="thumb" loading="lazy" decoding="async" src="${esc(artURL(it,180))}" alt="加载中…">`:''}<div class="fileLine"><button data-upload="${i}" aria-label="上传 ${esc(it.name)} 设计稿">${icon('upload')} ${ready(it)?'替换':'上传'}</button>
         <select data-builtin="${i}" aria-label="${esc(it.name)} 选择示例稿"><option value="">选示例</option>${options}</select></div>
         <small class="fileName" title="${esc(design.filename)}">${ready(it)?esc(design.filename || design.sample_key || '已配稿'):'尚未配稿'}</small></td>
       <td>${qcLabel(qc)}</td></tr>`;
   }).join('');
 }
 function resetJob() {
+  if(!liveCanvas.isConnected) $('art').replaceWith(liveCanvas);
   job = null;
   $('results').hidden = $('proof').hidden = true;
   $('results').replaceChildren();
@@ -191,6 +193,7 @@ async function importTable(file,key) {
   if (file && (!/\.(xlsx|csv|json)$/i.test(file.name) || file.size>10*1024**2))
     throw new Error('请选择 10 MB 以内的 XLSX、CSV 或 JSON 尺寸表。');
   const data = await api('/datasets/import',form(file?{file,format_hint:'auto'}:{sample_table_key:key}));
+  focusItem=null;
   ds = data.dataset || data;
   resetJob();
   previewQC.clear();
@@ -213,6 +216,7 @@ $('summit').onclick = ()=>run('载入峰会标准表…',()=>importTable(null,'t
 $('outdoor').onclick = ()=>run('载入巴公房子户外表…',()=>importTable(null,'table_bagong_outdoor'));
 async function assign(pairs) {
   if (!pairs.length) throw new Error('没有同编号的示例稿，请逐行上传或选择示例。');
+  focusItem=ds.items.find(i=>i.material_code===pairs[0][0]);
   resetJob();
   try {
     for (const [i,[material_code,source]] of pairs.entries()) {
@@ -234,6 +238,13 @@ $('match').onclick = ()=>run('匹配示例…',()=>assign(ds.items.flatMap(it=>{
 $('low').onclick = ()=>run('注入低分测试稿…',()=>assign([['HN-M02','sample_hn_test_low']]));
 $('rows').onclick = e=>{
   const button = e.target.closest('[data-upload]');
+  const row=e.target.closest('tr');
+  if(row && !button && !e.target.closest('select')) {
+    focusItem=ds.items.find(i=>i.material_code===row.dataset.code);
+    all('#rows tr').forEach(r=>r.classList.toggle('chosen',r===row));
+    syncStudio(ds.items,true);
+    $('live').scrollIntoView({block:'nearest'});
+  }
   if (!button) return;
   $('artFile').dataset.code = ds.items[button.dataset.upload].material_code;
   $('artFile').click();
@@ -326,6 +337,13 @@ function facts(rows) {
   return '<dl>'+rows.map(([key,val])=>`<div><dt>${esc(key)}</dt><dd>${esc(val)}</dd></div>`).join('')+'</dl>';
 }
 function inspect(i) {
+  // Keep a still proof while the magnifier owns the interactive canvas.
+  if(liveCanvas.isConnected && !liveCanvas.hidden){
+    const still=new Image();
+    still.id='art';
+    still.src=liveCanvas.toDataURL('image/jpeg',.94);
+    liveCanvas.replaceWith(still);
+  }
   $('proof').hidden = false;
   $('picked').value = i;
   selected = job.items[i];
@@ -537,5 +555,139 @@ async function start() {
   if (!location.hash) history.replaceState(null,'','#/workbench');
   window.addEventListener('hashchange',route);
   route();
+}
+
+let focusItem, artImage, lastURL, lastItem;
+const artURL=(it,size)=>'/api'+dsPath()+'/designs/'+enc(it.material_code)+'/file?max='+size+'&v='+enc(it.design.sha256);
+const liveCanvas=$('art');
+const fields={width_mm:'成品宽 mm',height_mm:'成品高 mm',material:'打印材质',finish:'后道工艺',bleed_mm:'出血 mm'};
+function syncStudio(items,manual=false){
+  const it=focusItem=items.find(x=>x.material_code===focusItem?.material_code && (manual||ready(x))) || items.find(ready);
+  const show=it && ready(it);
+  $('hint').hidden=!!show;
+  $('studio').hidden=!show;
+  if(!show){
+    artImage=lastURL=lastItem=null;
+    $('fields').replaceChildren();
+    $('summary').replaceChildren();
+    liveCanvas.width=1800;
+    return;
+  }
+  const b=it.bleed_default?cfg.tiers[it.tier].bleed_mm:it.bleed_mm;
+  const qc=previewQC.get(it.material_code);
+  const ratio=scale(it)?'1:'+scale(it):'超限';
+  const tags=[ratio,it.material,it.finish||'无后道', '+'+b+' mm',modes[activeMode()][0]];
+  $('summary').innerHTML=`<b>${esc(it.material_code+' · '+it.name)}</b><br>
+    <strong>${dimensions(it)} mm</strong><br>${tags.map(v=>`<span>${esc(v)}</span>`).join('')}<br>
+    有效 DPI　${fmt(qc?.min_dpi)}　${badge(qc?.status||'预检中')}`;
+  if(lastItem!==it){
+    $('fields').innerHTML=Object.entries(fields).map(([k,label])=>
+      `<label>${label}<input name="${k}" ${k.endsWith('_mm')?'type="number" min="0" step="any"':''}
+        ${k==='finish'?'':'required'} value="${esc(k==='bleed_mm'?b:it[k])}"></label>`).join('');
+    lastItem=it;
+  }
+  const url=artURL(it,1200);
+  if(lastURL!==url){
+    lastURL=url;
+    $('loading').textContent='正在生成预览…';
+    liveCanvas.hidden=true;
+    const img=artImage=new Image();
+    img.onload=()=>{if(artImage===img) drawArt();};
+    img.onerror=()=>{if(artImage===img){$('loading').textContent='图稿加载失败，请重新选择';lastURL=null;}};
+    img.src=url;
+  }else drawArt();
+}
+$('spec').onsubmit=e=>{
+  e.preventDefault();
+  const patch=Object.fromEntries(new FormData(e.target));
+  for(const key of ['width_mm','height_mm','bleed_mm']) patch[key]=Number(patch[key]);
+  run('更新印前规格…',async()=>{
+    ds=await api(dsPath()+'/items/'+enc(focusItem.material_code),patch,'PATCH');
+    resetJob();
+    await preflight();
+    return '规格已保存，预检已更新';
+  });
+};
+$('guides').onchange=drawArt;
+function edgeFill(img){
+  if(img.edge) return img.edge;
+  const tmp=document.createElement('canvas');
+  tmp.width=tmp.height=65;
+  const c=tmp.getContext('2d');
+  c.drawImage(img,0,0,65,65);
+  const pixels=c.getImageData(0,0,65,65).data, indices=[];
+  for(let i=0;i<65;i++) indices.push(i,4160+i,65*i,65*i+64);
+  return img.edge='rgb('+[0,1,2].map(k=>indices.map(i=>pixels[4*i+k]).sort((a,b)=>a-b)[129]).join(',')+')';
+}
+function drawArt(){
+  const img=artImage,it=focusItem;
+  if(!img?.naturalWidth || !img.complete) return;
+  if(!liveCanvas.isConnected) $('art').replaceWith(liveCanvas);
+  $('loading').textContent='';
+  liveCanvas.hidden=false;
+  const c=liveCanvas.getContext('2d'), mode=activeMode();
+  const W=it.width_mm,H=it.height_mm,B=it.bleed_default?cfg.tiers[it.tier].bleed_mm:it.bleed_mm;
+  const s=Math.min(736/(W+2*B),430/(H+2*B)), w=W*s,h=H*s,b=B*s;
+  const x=450-w/2,y=330-h/2,L=x-b,T=y-b,R=x+w+b,D=y+h+b;
+  c.setTransform(2,0,0,2,0,0);
+  c.fillStyle='#f3f6f3'; c.fillRect(0,0,900,620);
+  c.textAlign='center'; c.font='600 15px system-ui';
+  const label=(text,a,d,max=854)=>{c.fillStyle='#153d39';c.fillText(text,a,d,max);};
+  const method='出血 +'+B+' mm · '+modes[mode][0];
+  label([it.material_code,it.name,'成品 '+dimensions(it)+' mm',scale(it)?'1:'+scale(it):'超限',it.material+'/'+(it.finish||'无'),method].join(' · '),450,31);
+  c.save();
+  c.beginPath();c.rect(L,T,R-L,D-T);c.clip();
+  if(mode==='mirror'){
+    const tile=document.createElement('canvas');
+    tile.width=Math.max(2,Math.round(w*2))*2;tile.height=Math.max(2,Math.round(h*2))*2;
+    const t=tile.getContext('2d'),a=tile.width/2,d=tile.height/2;
+    const k=Math.min(img.width/a,img.height/d);
+    for(const i of [1,-1]) for(const j of [1,-1]){
+      t.setTransform(i,0,0,j,i<0?2*a:0,j<0?2*d:0);
+      t.drawImage(img,(img.width-a*k)/2,(img.height-d*k)/2,a*k,d*k,0,0,a,d);
+    }
+    c.translate(x,y);c.scale(w/a,h/d);
+    c.fillStyle=c.createPattern(tile,'repeat');
+    c.fillRect(-b*a/w,-b*d/h,(R-L)*a/w,(D-T)*d/h);
+  }else{
+    const k=mode==='cover'?Math.max((R-L)/img.width,(D-T)/img.height):Math.min(w/img.width,h/img.height);
+    if(mode==='contain'){c.fillStyle=edgeFill(img);c.fillRect(L,T,R-L,D-T);}
+    c.drawImage(img,450-img.width*k/2,330-img.height*k/2,img.width*k,img.height*k);
+  }
+  c.restore();
+  function box(offset,color,dash){
+    c.strokeStyle=color;c.lineWidth=1.5;c.setLineDash(dash);
+    c.strokeRect(x-offset,y-offset,w+2*offset,h+2*offset);c.setLineDash([]);
+  }
+  function line(a,d,u,v){
+    c.beginPath();c.moveTo(a,d);c.lineTo(u,v);c.stroke();
+  }
+  if($('trimLine').checked){
+    box(0,'#f33145',[]);
+    c.strokeStyle='#172d2b';c.lineWidth=.65;
+    for(const i of [-1,1]) for(const j of [-1,1]){
+      const a=450+i*w/2,d=330+j*h/2;
+      line(a+i*(b+3),d,a+i*(b+17),d);
+      line(a,d+j*(b+3),a,d+j*(b+17));
+    }
+  }
+  if($('bleedLine').checked) box(b,'#287aff',[7,4]);
+  const safe=(previewQC.get(it.material_code)?.safe_zone_mm??Math.max(3,Math.round(.03*Math.min(W,H))))*s;
+  if($('safeLine').checked && 2*safe<Math.min(w,h)) box(-safe,'#17d68d',[5,4]);
+  if($('dimLine').checked){
+    c.lineWidth=1;c.strokeStyle='#65817e';c.font='14px system-ui';
+    function ruler(a,d,len,title){
+      c.save();c.translate(a,d);
+      line(0,0,len,0);
+      for(const end of [0,len]) line(end,-5,end,5);
+      label(title,len/2,-9);c.restore();
+    }
+    ruler(x,T-25,w,'成品宽 '+W+' mm');
+    ruler(L,D+48,R-L,'含出血 '+fmt(W+2*B)+' mm');
+    c.save();c.rotate(Math.PI/2);
+    ruler(y,-R-25,h,'成品高 '+H+' mm');c.restore();
+    c.save();c.rotate(-Math.PI/2);
+    ruler(-D,L-25,D-T,method);c.restore();
+  }
 }
 start();

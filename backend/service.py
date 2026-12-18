@@ -256,3 +256,48 @@ def bundle(key):
         for name in ["印前质检明细.xlsx", "印前质检明细.csv", "manifest.json"]:
             archive.writestr(name, (manifest.parent/name).read_bytes())
     return buf.getvalue()
+
+
+def matched_file(key, code):
+    art = find(dataset(key), code)["design"]
+    if art["filename"]:
+        path = original(key, code, Path(art["filename"]).suffix)
+        if path.is_file():
+            return path
+    raise Problem("E_NOT_FOUND", "尚未配稿", 404)
+
+
+def thumbnail(path, limit):
+    if not 1 <= limit <= 4096:
+        raise Problem(message="缩略图边长应在 1–4096 像素之间")
+    with Image.open(path) as im:
+        im.thumbnail((limit, limit))
+        ImageOps.exif_transpose(im, in_place=True)
+        buf = io.BytesIO()
+        bleed.flatten(im, db.settings()["bg_color"]).save(buf, "JPEG", quality=85)
+        return buf.getvalue()
+
+
+def edit_item(key, code, patch):
+    import math
+    ds = dataset(key)
+    item = find(ds, code)
+    if not patch:
+        raise Problem(message="请填写规格")
+    for field, value in patch.items():
+        if field in ("width_mm", "height_mm", "bleed_mm"):
+            valid = type(value) in (int, float) and 0 <= value <= 1e12 and math.isfinite(value)
+            valid = valid and (field == "bleed_mm" or value > 0)
+        elif field in ("material", "finish"):
+            valid = isinstance(value, str) and (field == "finish" or value.strip())
+        else:
+            valid = field == "tier" and isinstance(value, str) and value in db.settings()["tiers"]
+        if not valid:
+            raise Problem(message=f"规格字段无效：{field}", status=422)
+        item[field] = value.strip() if isinstance(value, str) else value
+    if "bleed_mm" in patch:
+        item["bleed_default"] = False
+    elif item["bleed_default"]:
+        item["bleed_mm"] = db.settings()["tiers"][item["tier"]]["bleed_mm"]
+    db.save(db.record_path(key), ds)
+    return ds

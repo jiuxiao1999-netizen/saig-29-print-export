@@ -177,3 +177,22 @@ def test_low_resolution_override_is_limited_to_warning_mode(client,summit):
     assert client.post("/api/jobs",json=body).json()["items"][0]["status"]=="exported_with_warning"
     pick["allow_low_dpi"]=False
     assert client.post("/api/jobs",json=body).json()["items"][0]["status"]=="blocked"
+
+
+def test_art_thumbnails(client, summit, single):
+    assert client.get(f"/api/datasets/{summit['dataset_id']}/designs/HN-M01/file?max=180").status_code == 404
+    for url in (f"/api/datasets/{single}/designs/TEST-9/file", "/api/samples/designs/sample_hn_test_low/file"):
+        res = client.get(url+"?max=160")
+        assert res.headers["content-type"] == "image/jpeg"
+        assert max(Image.open(io.BytesIO(res.content)).size) == 160
+
+
+def test_patch_specs(client, single):
+    root = f"/api/datasets/{single}"
+    url = root+"/items/TEST-9"
+    for bad in ({"width_mm":0}, {"material":" "}, {"bleed_mm":-1}, {"design":{}}):
+        assert client.patch(url, json=bad).status_code == 422
+    data = dict(width_mm=55.5, height_mm=37, material="纸", finish="", bleed_mm=0)
+    result = client.patch(url, json=data).json()
+    assert result == client.get(root).json()
+    assert data.items() <= result["items"][0].items() and not result["items"][0]["bleed_default"]
