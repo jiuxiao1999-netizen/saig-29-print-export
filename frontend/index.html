@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B4F4A">
+<title>蜂鸟创意 · 印前工坊</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap bar">
+    <div class="identity">
+      <svg width="52" height="46" viewBox="0 0 100 90" aria-hidden="true">
+        <path fill="#ff7959" d="M2 4L54 26L60 48L18 28Z"/>
+        <path fill="#f7f3ea" d="M24 4L57 20L60 35L53 23Z M18 34L60 52L40 56Z M26 83L67 27L80 26L98 19L80 32L63 55L41 66Z"/>
+        <path fill="#6ec4ae" d="M12 76L40 59L50 58L30 73Z"/>
+        <circle fill="#0b4f4a" cx="72" cy="31" r="2"/>
+      </svg>
+      <strong>蜂鸟创意</strong><span>印前工坊</span>
+    </div>
+    <nav aria-label="主导航">
+      <a href="#/workbench">出片工作台</a>
+      <a href="#/settings">材质与命名规则</a>
+      <a href="#/privacy">隐私中心</a>
+    </nav>
+    <div class="security"><span id="health" role="status">连接中</span><span class="lock"><i data-icon="lock"></i> 离线策略 · 仅限本机</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="workbench">
+    <div class="heading">
+      <h1>印前出片工作台</h1>
+      <ol class="steps">
+        <li>导入尺寸表</li><li>匹配设计稿</li><li>批量出片</li>
+      </ol>
+    </div>
+    <div class="sheet import">
+      <button id="drop" class="drop">
+        <svg viewBox="0 0 230 126" aria-hidden="true">
+          <path d="M8 20h22M19 9v22M200 106h22M211 95v22" stroke="#6e908a" fill="none"/>
+          <g transform="rotate(-12 110 65)"><path fill="#ff6b4a" d="M41 17h129v86H41z"/><path fill="#fed9b9" d="M41 37h129v5H41z"/></g>
+          <g transform="rotate(6 120 60)">
+            <path fill="#fffdf6" stroke="#b2c7be" d="M59 12h132v93H59z"/>
+            <path fill="#0b4f4a" d="M64 17h122v83H64z"/>
+            <path fill="#88c4b0" d="M64 93L128 40L99 100H64Z"/>
+            <path fill="#fff9df" d="M97 83L150 36H160L178 31L160 42L144 61Z M105 46L137 49L118 59Z"/>
+            <path fill="#ff6b4a" d="M81 26L131 34L139 47L101 42Z"/>
+            <circle fill="#0b4f4a" cx="154" cy="39" r="1.8"/>
+            <path d="M151 85h24M157 90h18" stroke="#f7f3ea" stroke-width="2"/>
+          </g>
+        </svg>
+        <span><b><i data-icon="upload"></i> 拖入尺寸表，或点击上传</b><small>XLSX / CSV / JSON　单份上限 10 MB</small></span>
+      </button>
+      <input id="tableFile" type="file" accept=".xlsx,.csv,.json" hidden>
+      <div class="samples">
+        <strong>从示例开始</strong>
+        <div class="actions">
+          <button id="summit"><i data-icon="table"></i> 峰会标准10项</button>
+          <button id="outdoor"><i data-icon="table"></i> 巴公房子户外示例</button>
+        </div>
+        <span class="compat"><i data-icon="check"></i> 原生兼容 #26 物料清单 / #27 活动报价单</span>
+      </div>
+    </div>
+    <article class="sheet" id="materials">
+      <div class="row">
+        <div><h2>物料清单 <span id="count" class="tag"></span></h2><small id="source">导入后按物料编号配稿</small></div>
+        <div class="actions">
+          <button id="low" class="demo" disabled><i data-icon="flask"></i> 注入低分测试稿演示拦截</button>
+          <button id="match" class="primary" disabled><i data-icon="layers"></i> 全部匹配示例稿</button>
+        </div>
+      </div>
+      <div id="warnings" class="notice" hidden></div>
+      <div id="empty">
+        <i data-icon="table"></i>
+        <b>等待导入物料</b>
+        <span>尺寸以 mm 预览，配稿后自动检查有效 DPI 和长宽比。</span>
+      </div>
+      <table id="materialTable" hidden>
+        <thead><tr><th>物料编号 / 名称</th><th>成品尺寸 mm</th><th>材质 / 工艺</th><th>档位</th><th>出血 mm</th><th>比例</th><th>设计稿 · PNG / JPG / WEBP</th><th>DPI 预检 · 实测 / 所需像素</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <input type="file" id="artFile" accept=".png,.jpg,.jpeg,.webp" hidden>
+    </article>
+    <article class="sheet pad" id="controls">
+      <div class="row">
+        <h2>补出血方式</h2>
+        <a class="link" href="#/settings">调整材质与命名规则 <i data-icon="arrow"></i></a>
+      </div>
+      <div id="modes" class="modes"></div>
+      <div class="row commit">
+        <div>
+          <label class="toggle"><input type="checkbox" id="strict" role="switch" checked><b id="gate"></b></label>
+          <small id="gateHelp"></small>
+        </div>
+        <div class="actions"><span id="ready"></span><button id="export" class="accent" disabled><i data-icon="bolt"></i> 一键批量出印刷 PDF</button></div>
+      </div>
+    </article>
+    <article class="sheet" id="results" hidden></article>
+    <article class="sheet" id="proof" hidden>
+      <div class="row">
+        <h2><i data-icon="lens"></i> PDF 叠线检视</h2>
+        <select id="picked" aria-label="切换 PDF"></select>
+        <div id="overlays" class="actions">
+          <label><input type="checkbox" value="trim" checked>成品线 Trim</label>
+          <label><input type="checkbox" value="bleed" checked>出血线 Bleed</label>
+          <label><input type="checkbox" value="media" checked>媒体框 Media</label>
+          <label><input type="checkbox" value="safe" checked>安全区 Safe</label>
+          <label><input id="marks" type="checkbox" checked>裁切标记</label>
+        </div>
+      </div>
+      <div class="proofGrid">
+        <div class="board">
+          <div id="stage"><span id="imgState" role="status"></span>
+            <img id="preview" alt="成品 PDF 页面" draggable="false" hidden>
+            <div id="loupe" hidden><canvas width="424" height="424"></canvas></div>
+          </div>
+          <div class="readout"><span>放大镜 3.5× · 左下原点</span><output id="coords"></output></div>
+        </div>
+        <aside id="details"></aside>
+      </div>
+    </article>
+  </section>
+  <section id="settings" hidden>
+    <div class="heading"><h1>材质档位与命名规则</h1><a class="link" href="#/workbench">返回工作台 <i data-icon="arrow"></i></a></div>
+    <form id="rules" class="columns"></form>
+  </section>
+  <section id="privacy" hidden>
+    <div class="heading"><h1>隐私与本地隔离中心</h1><button id="refresh">刷新统计</button></div>
+    <div id="receipt" class="sheet" role="status" hidden></div>
+    <div class="columns" id="storage"></div>
+  </section>
+</main>
+<footer class="wrap"><span>江岸区蜂鸟创意　/　SAIG #29</span><span class="inks" aria-hidden="true"></span></footer>
+<dialog id="confirm" aria-labelledby="question">
+  <h2 id="question">彻底清空本机作业文件？</h2>
+  <p id="scope"></p>
+  <p>此操作无法撤销。保留材质设置、匿名统计和内置示例。</p>
+  <div class="actions"><button id="cancel" autofocus>取消</button><button id="purge" class="danger">确认彻底清空</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

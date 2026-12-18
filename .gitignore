@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+var/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.mov
+*.mp4
