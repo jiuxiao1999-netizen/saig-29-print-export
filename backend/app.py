@@ -36,10 +36,16 @@ def error(problem):
                         status_code=problem.status, headers=HEADERS)
 
 
+LOOPBACK_ORIGIN_RE = re.compile(
+    r"^https?://(127\.0\.0\.1|localhost|\[::1\]|[a-z0-9-]+(?:\.[a-z0-9-]+)*\.localhost)(?::\d+)?$",
+    re.IGNORECASE,
+)
+
+
 @app.middleware("http")
 async def headers(request, call_next):
     origin = request.headers.get("origin")
-    if origin and origin != "http://127.0.0.1:8729":
+    if origin and not LOOPBACK_ORIGIN_RE.match(origin):
         return error(Problem(message="只允许本机同源请求"))
     try:
         response = await call_next(request)
