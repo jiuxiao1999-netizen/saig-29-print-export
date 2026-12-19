@@ -13,14 +13,19 @@ from .verify_pdf import read_pdf, verify
 
 
 def load_pdfium():
-    site = Path(os.environ.get("PRINTPREP_PDF_SITE", Path.home() /
-                ".local/opt/hackathon-tools/venvs/markitdown/lib/python3.12/site-packages"))
-    if site.is_dir() and str(site) not in sys.path:
-        sys.path.append(str(site))
     try:
         import pypdfium2
         return pypdfium2
     except (ImportError, OSError):
+        pass
+    try:
+        site = Path(os.environ.get("PRINTPREP_PDF_SITE", Path.home() /
+                    ".local/opt/hackathon-tools/venvs/markitdown/lib/python3.12/site-packages"))
+        if site.is_dir() and str(site) not in sys.path:
+            sys.path.append(str(site))
+        import pypdfium2
+        return pypdfium2
+    except (ImportError, OSError, RuntimeError):
         return None
 
 

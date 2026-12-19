@@ -2,6 +2,10 @@
 
 All notable changes to **SAIG #29 · 设计稿一键出印刷文件** are documented in this file.
 
+## [v1.2.1] - 2026-12-19
+### Fixed
+- 修复 Linux `systemd ProtectHome=true` 沙箱环境下 `load_pdfium()` 访问不可读 `/home` 导致 `preview.png` 报 500 的问题：优先直接导入当前虚拟环境中的 `pypdfium2` 并捕获回退路径权限异常。
+
 ## [v1.2.0] - 2026-12-19
 ### Added
 - **明暗主题切换**：新增浅色 / 深色主题一键切换按钮与 `localStorage` 偏好持久化，适配电脑端与手机端并严守页面 CSP 策略。
