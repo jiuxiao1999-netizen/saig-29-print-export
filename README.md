@@ -91,6 +91,18 @@ saig-29-print-export/
 
 - **0% 云端大模型（100% 纯本地离线印前引擎）**：全部尺寸解析、出血扩展、矢量 PDF 渲染与回读核验均在本机完成，无任何外域请求。
 
+
+### 3. 模型与核心组件官方来源及引用链接
+
+| 模型 / 组件 | 角色 | 官方来源与文档链接 |
+| :--- | :--- | :--- |
+| **OpenAI Codex** | 研发阶段自研矢量 PDF 引擎、实时画布与严审整改 | https://openai.com/codex/ |
+| **Anthropic Claude** | 研发阶段总架构规划与双 Worker 零冲突接口契约 | https://www.anthropic.com/claude |
+| **Google Gemini / Antigravity** | 研发阶段多 Agent 编排与交付规范治理 | https://ai.google.dev/gemini-api/docs |
+| **FastAPI** | 后端 26 接口 REST 服务框架 | https://fastapi.tiangolo.com/ |
+| **Pillow** | 图像重采样、出血延伸与像素密度预检 | https://python-pillow.org/ |
+| **pdfminer.six / pypdfium2** | 成品印刷 PDF 独立回读解析与首页渲染预览 | https://github.com/pypdfium2-team/pypdfium2 |
+| **XlsxWriter** | 印前质检明细 Excel 报表导出 | https://xlsxwriter.readthedocs.io/ |
 ---
 
 ## 六、复现测试与 Git 版本管理

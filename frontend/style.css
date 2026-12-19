@@ -307,3 +307,37 @@ html{scroll-padding-top:77px}
 #fields input,#spec button{width:100%}
 #fields label:nth-child(3){grid-column:1/-1}
 @media(max-width:960px){#studio{grid-template-columns:1fr}}
+
+#theme-toggle{flex:none;color:white;background:#185b55;border-color:#86b7af;padding:6px 12px;min-height:36px}
+#theme-toggle:hover{background:#27736c}
+.bar{flex-wrap:wrap;column-gap:clamp(12px,2vw,36px)}
+@media(max-width:720px){
+  .security{gap:6px}
+  #theme-toggle{padding:5px 8px}
+}
+@media(max-width:420px){
+  .bar{column-gap:5px}
+  .security .lock{white-space:normal;line-height:1.25;max-width:86px}
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#091c1b;--white:#132c2b;--ink:#eef9f4;--muted:#b3cfc7;
+  --line:#395750;--mint:#20443e;--teal:#7de5c6;--red:#ff9d9d;
+}
+html[data-theme="dark"] .mast{background:#0b3936;color:var(--ink)}
+html[data-theme="dark"] :is(h1,.steps li.current,.steps li:before,.compat,.tag,.good,.demo){color:var(--teal)}
+html[data-theme="dark"] .steps .current:before{background:#116456;color:white}
+html[data-theme="dark"] :is(.sheet,button:not(.accent),input,select,.modes label,.metrics div){border-color:#506f69}
+html[data-theme="dark"] :is(.drop,.drop:hover:enabled,.drop.over,.modes label:has(:checked),th,
+  tbody tr:hover,.metrics,.flag){background:#213c39;color:var(--ink)}
+html[data-theme="dark"] .modes label:has(:checked){box-shadow:inset 0 0 0 1px var(--teal)}
+html[data-theme="dark"] :is(.PASS,.checked){background:#174838;color:#8ff0c7}
+html[data-theme="dark"] :is(.WARN,.notice:not(.checked)){background:#4d3518;color:#ffd48d}
+html[data-theme="dark"] .warn{color:#ffd48d}
+html[data-theme="dark"] :is(.FAIL,tr.issue,.danger,.danger:hover:enabled){background:#492630;color:var(--red)}
+html[data-theme="dark"] #rows tr.chosen td{background:#23544a}
+html[data-theme="dark"] :is(.board,#hint){background:#0d2121;color:var(--muted)}
+html[data-theme="dark"] #guides label:first-child{color:#ff99a8}
+html[data-theme="dark"] #guides label:nth-child(2){color:#98caff}
+html[data-theme="dark"] #guides label:nth-child(3){color:var(--teal)}
+html[data-theme="dark"] #loupe{border-color:var(--teal);box-shadow:0 6px 26px #0009,0 0 0 3px var(--paper)}

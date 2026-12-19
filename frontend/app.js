@@ -1,4 +1,20 @@
 'use strict';
+const themeToggle = document.getElementById('theme-toggle');
+const themeKey = 'saig29_theme';
+function applyTheme(theme) {
+  const dark = theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeToggle.textContent = dark ? '浅色' : '深色';
+  themeToggle.title = '切换到' + themeToggle.textContent + '主题';
+}
+let savedTheme;
+try { savedTheme = localStorage.getItem(themeKey); } catch { /* Storage disabled */ }
+applyTheme(savedTheme);
+themeToggle.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  try { localStorage.setItem(themeKey, document.documentElement.dataset.theme); } catch { /* Session only */ }
+});
+
 const $ = id => document.getElementById(id);
 const all = sel => Array.from(document.querySelectorAll(sel));
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>

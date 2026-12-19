@@ -2,6 +2,11 @@
 
 All notable changes to **SAIG #29 · 设计稿一键出印刷文件** are documented in this file.
 
+## [v1.2.0] - 2026-12-19
+### Added
+- **明暗主题切换**：新增浅色 / 深色主题一键切换按钮与 `localStorage` 偏好持久化，适配电脑端与手机端并严守页面 CSP 策略。
+- **README 模型来源与引用链接**：补全研发阶段与运行阶段全部 AI 模型及核心开源组件的官方来源链接。
+
 ## [v1.1.1] - 2026-12-19
 ### Added
 - 正式上线公网 HTTPS 二级域名 `https://print.wcy0926lzy.com`（支持工作台实时画布、3.5× 放大镜检视与直接出片）。
