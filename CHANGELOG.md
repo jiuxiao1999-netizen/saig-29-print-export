@@ -2,6 +2,11 @@
 
 All notable changes to **SAIG #29 · 设计稿一键出印刷文件** are documented in this file.
 
+## [v1.1.1] - 2026-12-19
+### Added
+- 正式上线公网 HTTPS 二级域名 `https://print.wcy0926lzy.com`（支持工作台实时画布、3.5× 放大镜检视与直接出片）。
+- 同步补齐 Linux 云端中文字体回退（WenQuanYi / Noto CJK）与 `PRINTPREP_ALLOWED_ORIGINS` 反代 Origin 白名单支持。
+
 ## [v1.1.0] - 2026-12-19
 ### Added & Fixed
 - **实时印前预览画布升级**（`85e9848`）：新增实时印前预览画布、行级缩略图以及尺寸/材质/出血原地标注微调。

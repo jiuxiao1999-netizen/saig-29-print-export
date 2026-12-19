@@ -4,7 +4,7 @@
 > **验收成绩**：**T05 现场验收 80 分（二档 0.8 系数，T05 四单 300 分全清台）** ｜ 自动化测试 **160/160 全绿** ｜ 10 份印刷成品 PDF **10/10 回读 PASS**
 > **隐私红线**：全链路本机回环离线运行，前端无 CDN 与远程字体、严格同源 CSP，隐私中心支持一键清空作业文件并核验 `verified_zero`。
 
-[一页说明 PDF](deliverables/SAIG_29_一页交付说明.pdf) · [五分钟演示稿](deliverables/DEMO_SCRIPT_5MIN.md) · [示例稿总览](deliverables/samples/preview_contact_sheet.png) · [十份印刷样例](deliverables/sample_pdfs/) · [版本记录 CHANGELOG](CHANGELOG.md) · [Releases 下载](https://github.com/jiuxiao1999-netizen/saig-29-print-export/releases)
+[公网 HTTPS 在线演示](https://print.wcy0926lzy.com) · [一页说明 PDF](deliverables/SAIG_29_一页交付说明.pdf) · [五分钟演示稿](deliverables/DEMO_SCRIPT_5MIN.md) · [示例稿总览](deliverables/samples/preview_contact_sheet.png) · [十份印刷样例](deliverables/sample_pdfs/) · [版本记录 CHANGELOG](CHANGELOG.md) · [Releases 下载](https://github.com/jiuxiao1999-netizen/saig-29-print-export/releases)
 
 ---
 
@@ -20,7 +20,13 @@
 
 ---
 
-## 二、一键启动与入口
+## 二、公网 HTTPS 在线演示与本地启动
+
+### 方式 1：公网 HTTPS 在线演示（免安装直接出片）
+- **印前工作台**：**https://print.wcy0926lzy.com/#/workbench**
+- **规则后台 / 隐私中心**：**https://print.wcy0926lzy.com/#/settings** · **https://print.wcy0926lzy.com/#/privacy**
+
+### 方式 2：本机一键启动与入口
 
 离线启动需 Python 3.12（FastAPI、uvicorn、Pillow、xlsxwriter）及系统中文字体（如 macOS STHeiti / Hiragino Sans GB），前端采用原生 HTML/CSS/JS 无需构建：
 

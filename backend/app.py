@@ -46,7 +46,8 @@ LOOPBACK_ORIGIN_RE = re.compile(
 @app.middleware("http")
 async def headers(request, call_next):
     origin = request.headers.get("origin")
-    if origin and not LOOPBACK_ORIGIN_RE.match(origin):
+    allowed_extra = {o.strip() for o in os.getenv("PRINTPREP_ALLOWED_ORIGINS", "").split(",") if o.strip()}
+    if origin and origin not in allowed_extra and not LOOPBACK_ORIGIN_RE.match(origin):
         return error(Problem(message="只允许本机同源请求"))
     try:
         response = await call_next(request)
